@@ -1,0 +1,90 @@
+# Independent visual drop controller.
+# All topic names are relative to the namespace used by the launch file.
+Mode:
+  value: auto                    # bucket | color | auto
+  enabled: true
+  require_fsm: true
+  active_states: [EXEC_VISION]
+  auto_reset_on_state_entry: true
+
+Topics:
+  image: camera/color/image_raw
+  pose: mavros/local_position/pose
+  velocity: mavros/local_position/velocity_local
+  fsm: cuadc/fsm
+  cmd_vel: control/visual_cmd_vel
+  servo1: ServoControl1
+  servo2: ServoControl2
+  bucket_target1: body/target1
+  bucket_target2: body/target2
+  bucket_detect1: ellipse/body/detect1
+  bucket_detect2: ellipse/body/detect2
+
+# Copied from the current cuadc_vision/config/camera.yaml.
+Camera:
+  fx: 909.2332763671875
+  fy: 909.5986328125
+  cx: 643.4454956054688
+  cy: 375.08740234375
+  width: 1280
+  height: 720
+  # Camera coordinates -> body FLU. Keep this synchronized with camera.yaml.
+  T_bc: [0.0, -1.0, 0.0, 0.0,
+         -1.0, 0.0, 0.0, 0.0,
+          0.0, 0.0, -1.0, 0.0,
+          0.0, 0.0, 0.0, 1.0]
+
+Color:
+  hsv_low: [90, 70, 40]
+  hsv_high: [135, 255, 255]
+  morph_kernel: 9
+  open_iterations: 1
+  close_iterations: 2
+  min_area_px: 1500
+  max_area_ratio: 0.80
+  min_axis_ratio: 0.20
+  min_fill_ratio: 0.30
+  selection: nearest_center       # nearest_center | largest
+  timeout_sec: 0.35
+  use_physical_diameter_filter: false
+  target_diameter_m: 1.0
+  diameter_tolerance_ratio: 0.35
+
+Bucket:
+  target_index: 1                 # 1 or 2
+  timeout_sec: 0.35
+
+Control:
+  rate_hz: 20.0
+  kp_u: 0.0012
+  ki_u: 0.0
+  kd_u: 0.00020
+  kp_v: 0.0012
+  ki_v: 0.0
+  kd_v: 0.00020
+  integral_limit_u: 2000.0
+  integral_limit_v: 2000.0
+  pixel_deadband: 8.0
+  smoothing_alpha: 0.35
+  swap_uv: false
+  # Current downward camera mounting: image right -> body right (-Y),
+  # image down -> body backward (-X). Verify with props removed.
+  u_output_sign: -1.0
+  v_output_sign: -1.0
+  rotate_body_to_local: true
+  max_vx: 0.25
+  max_vy: 0.25
+
+Drop:
+  enabled: false                  # Safety default: dry-run only
+  channel: "1"                   # "1" | "2" | "both"
+  center_tolerance_u: 18.0
+  center_tolerance_v: 18.0
+  stable_frames: 15
+  require_altitude: true
+  min_altitude: 0.8
+  max_altitude: 4.0
+  require_low_speed: false
+  max_horizontal_speed_mps: 0.20
+  one_shot: true
+  repeat_count: 20

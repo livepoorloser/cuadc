@@ -1,0 +1,75 @@
+<launch>
+    <group  ns="/Drone_0">
+        <node pkg="occupancy_grid_map" name="occ_grid_map_node" type="occ_grid_map_node" output="screen">
+
+            <param name="use_pose" value="false"/>
+            <!-- <remap from="~occupancy_grid_map/pose" to="/ground_truth_pose" /> -->
+            <remap from="~occupancy_grid_map/pose" to="mavros/vision_pose/pose" />
+
+            <remap from="~occupancy_grid_map/odom" to="mavros/odometry/out" />
+
+            <!-- 输入源选择(优先级: use_vision > use_3d_lidar > 2D激光雷达):
+                 use_vision=true               -> 深度相机(sensor_msgs/Image)
+                 use_vision=false, use_3d_lidar=true  -> 3D激光雷达点云(sensor_msgs/PointCloud2)
+                 use_vision=false, use_3d_lidar=false -> 2D激光雷达(sensor_msgs/LaserScan) -->
+            <param name="use_vision" value="true"/>
+            <param name="use_2d_lidar" value="false"/>
+            <param name="use_3d_lidar" value="false"/>
+            <remap from="~occupancy_grid_map/depth" to="camera/depth/image_rect_raw" />
+
+            <remap from="~occupancy_grid_map/scan" to="/scan" />
+
+            <!-- 3D激光雷达点云话题(use_3d_lidar=true时生效) -->
+            <remap from="~occupancy_grid_map/cloud" to="/velodyne_points" />
+
+            <!-- 分辨率为0.1m -->
+            <param name="occupancy_grid_map/resolution" value="0.1" />
+            <!-- 占用地图大小 x为50m -->
+            <param name="occupancy_grid_map/map_size_x" value="50" />
+            <!-- 占用地图大小 y为50m -->
+            <param name="occupancy_grid_map/map_size_y" value="50" />
+            <!-- 占用地图大小 z为5m -->
+            <param name="occupancy_grid_map/map_size_z" value="3" />
+
+            <param name="occupancy_grid_map/show_local_map" value="false" />
+            <param name="occupancy_grid_map/show_global_map" value="true" />
+
+            <!-- 栅格地图膨胀率 -->
+            <param name="occupancy_grid_map/obstacles_inflation" value="0.1"/>
+            <!-- 地图起始点的地平线 -->
+            <param name="occupancy_grid_map/ground_height" value="-1.0"/>
+
+            <!-- 相机分辨率 -->
+            <param name="occupancy_grid_map/cam_depth_width" value="848" />
+            <param name="occupancy_grid_map/cam_depth_height" value="480" />
+            <!-- 深度相机的比例参数 -->
+            <param name="occupancy_grid_map/k_depth_scaling_factor" value="1000.0" />
+            <!-- 相机内参 -->
+            <param name="occupancy_grid_map/fx" value="422.36602783203125" />
+            <param name="occupancy_grid_map/fy" value="422.36602783203125" />
+            <param name="occupancy_grid_map/cx" value="426.19586181640625" />
+            <param name="occupancy_grid_map/cy" value="234.0654754638672" />
+
+            <param name="occupancy_grid_map/depth_maxdist" value="5.0" />
+            <param name="occupancy_grid_map/depth_minidist" value="0.2" />
+            <param name="occupancy_grid_map/max_ray_length" value="5.0" />
+            <param name="occupancy_grid_map/min_ray_length" value="0.1" />
+
+            <param name="occupancy_grid_map/depth_filter_margin" value="1" />
+            <param name="occupancy_grid_map/skip_pixel" value="1" />
+    
+            <!-- 占据栅格地图的最大概率0.8则认为是占据状态 -->
+            <param name="occupancy_grid_map/p_occ_max" value="0.75" />
+            <!-- 占据栅格地图的最小截断概率0.12，用于初始化 -->
+            <param name="occupancy_grid_map/p_occ_min" value="0.12" />
+            <!-- logit -->
+            <param name="occupancy_grid_map/lofree" value="0.35" />
+            <param name="occupancy_grid_map/looccu" value="0.70" />
+
+            <param name="occupancy_grid_map/frame_id" value="map" />    
+        </node>
+    
+    <!-- <node pkg="rviz" type="rviz" name="rviz" args=""/> -->
+
+    </group>
+</launch>

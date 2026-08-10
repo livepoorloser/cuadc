@@ -1,0 +1,9 @@
+<launch>
+    <!-- <include file="$(find realsense2_camera)/launch/rs_camera.launch"/> -->
+    <group ns="/iris_0">
+        <node pkg="cuadc_vision" name="cuadc_vision_node" type="cuadc_vision_node" output="screen">
+            <rosparam file="$(find cuadc_vision)/config/camera_simulation.yaml" command="load" />
+        </node>
+        <!-- <node pkg="ServoControl" name="servoControl" type="servoControl" output="screen" /> -->
+    </group>
+</launch>

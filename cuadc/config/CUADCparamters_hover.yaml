@@ -1,0 +1,42 @@
+#########################################################################
+# ⭐⭐⭐  Set parameters carefully for satisfied performance!   ⭐⭐⭐ #
+#########################################################################
+CUADCMulitiCopter:
+    hover_wayPoint: [0, 0, 2, 2]
+    wayPoint: [0, 0, 2, 5
+               ]
+    return_wayPoint: [0, 0, 2, 2]
+    maxHeight: 5       # 最高高度  优先级最高
+    minHeight: 0.8      # 最低高度  优先级最高
+    vision_point: [0, 0, 2, 2
+                  ]
+    vision_height: 3.0     # 初始执行高度
+    drop_height: 1.5      # 投放高度
+    vision_rought_hover_accuracy: 0.2   # 初次执行视觉控制时，先飞到大概点上，飞机距离该点的距离，飞行高度为vision_height
+    height_decrease_accuracy: 0.1     # 达到该范围内，高度将下降到drop_height，即投放高度
+    drop_accuracy: 0.02    # 投放精度
+    hover_accuracy: 0.2     # 悬停精度
+    return_accuracy: 0.08    # 返航精度
+    exec_accuracy: 0.2      # 执行航点精度
+    exec_visionPoint: 2   # 从航点为2开始数之后执行视觉
+    publish_control: "mavros/setpoint_raw/local"
+    publish_vel_control: "mavros/setpoint_velocity/cmd_vel"
+    vision_time: 60         # 视觉执行时间
+    vision_pid_debug: false     # 视觉控制调试
+
+VehiclePose:
+    useGPS_RTK: false
+    useVision: true
+    subscribe_GPS_RTK_topic: "mavros/odometry/in"
+    subscribe_Vision: "mavros/local_position/pose"
+    # subscribe_Vision: "mavros/vision_pose/pose"
+
+VisionPoint:
+    subscribe_body_point1: "body/target1"
+    subscribe_body_point2: "body/target2"
+    subscribe_Global_point1: "global/target1"
+    subscribe_Global_point2: "global/target2"
+    MaxSpeed_X: 0.2
+    MaxSpeed_Y: 0.2
+
+ControlRate: 20

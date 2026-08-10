@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>cuadc_visual_drop</name>
+  <version>1.0.0</version>
+  <description>Independent bucket/color/auto pixel-PID visual drop controller for CUADC.</description>
+  <maintainer email="team@example.com">CUADC Team</maintainer>
+  <license>BSD-3-Clause</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <depend>rospy</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>mavros_msgs</depend>
+  <depend>cv_bridge</depend>
+  <depend>fsm_msgs</depend>
+  <depend>cuadc</depend>
+  <depend>cuadc_vision</depend>
+</package>

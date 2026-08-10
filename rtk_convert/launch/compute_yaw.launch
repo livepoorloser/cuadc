@@ -1,0 +1,14 @@
+<launch>
+
+    <group>
+
+        <node name="gnss" pkg = "qfrtk_t3" type= "gnssrtk_node">
+            <param name = "gnss_port" value = "/dev/rtk"/>   //设备对应的端口号
+            <param name = "gnss_module" value = "t3"/>
+            <param name = "gnss_frame_id" value = "map"/>
+            <param name = "enu_use" value = "1"/>  //1为ENU; 2为NED; 0为ECEF坐标
+        </node>
+        <node name="compute_yaw" pkg = "rtk_convert" type= "compute_yaw" output="screen"/>
+    </group>
+
+</launch>

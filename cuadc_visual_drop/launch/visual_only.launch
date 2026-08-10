@@ -1,0 +1,15 @@
+<launch>
+  <arg name="namespace" default="/Drone_3"/>
+  <arg name="mode" default="color"/>
+  <arg name="require_fsm" default="false"/>
+  <arg name="drop_enabled" default="false"/>
+  <group ns="$(arg namespace)">
+    <node pkg="cuadc_visual_drop" name="visual_drop_node"
+          type="visual_drop_node.py" output="screen">
+      <rosparam file="$(find cuadc_visual_drop)/config/visual_drop.yaml" command="load"/>
+      <param name="Mode/value" value="$(arg mode)"/>
+      <param name="Mode/require_fsm" value="$(arg require_fsm)"/>
+      <param name="Drop/enabled" value="$(arg drop_enabled)"/>
+    </node>
+  </group>
+</launch>

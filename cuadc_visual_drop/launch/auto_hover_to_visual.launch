@@ -1,0 +1,14 @@
+<launch>
+  <arg name="namespace" default="/Drone_3"/>
+  <arg name="drop_enabled" default="false"/>
+  <arg name="drop_channel" default="1"/>
+  <arg name="start_servo" default="false"/>
+  <include file="$(find cuadc_visual_drop)/launch/hover_to_visual_three_modes.launch">
+    <arg name="namespace" value="$(arg namespace)"/>
+    <arg name="mode" value="auto"/>
+    <arg name="start_bucket_vision" value="true"/>
+    <arg name="drop_enabled" value="$(arg drop_enabled)"/>
+    <arg name="drop_channel" value="$(arg drop_channel)"/>
+    <arg name="start_servo" value="$(arg start_servo)"/>
+  </include>
+</launch>

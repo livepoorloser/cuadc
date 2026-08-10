@@ -1,0 +1,63 @@
+<launch>
+  <arg name="namespace" default="/Drone_3"/>
+  <arg name="mode" default="auto"/>
+  <arg name="start_bucket_vision" default="true"/>
+  <arg name="drop_enabled" default="false"/>
+  <arg name="drop_channel" default="1"/>
+  <arg name="start_servo" default="false"/>
+  <arg name="visual_timeout" default="35.0"/>
+  <arg name="use_auto_land" default="false"/>
+  <arg name="descent_rate" default="0.3"/>
+
+  <group ns="$(arg namespace)">
+    <!-- The tuned hover/waypoint FSM remains the main mission controller. -->
+    <node pkg="cuadc" name="cuadc_node" type="cuadc_node" output="screen">
+      <rosparam file="$(find cuadc)/config/CUADCparamters_visual_drop.yaml" command="load"/>
+      <param name="CUADCMulitiCopter/external_visual_timeout" value="$(arg visual_timeout)"/>
+
+      <!-- Isolate legacy commands; setpoint_mux owns the final MAVROS inputs. -->
+      <remap from="mavros/setpoint_raw/local" to="control/main_setpoint_raw"/>
+      <remap from="mavros/setpoint_velocity/cmd_vel" to="control/main_cmd_vel"/>
+      <!-- Prevent legacy EXEC_VISION timeout from actuating the real servo. -->
+      <remap from="ServoControl1" to="legacy/ServoControl1"/>
+      <remap from="ServoControl2" to="legacy/ServoControl2"/>
+    </node>
+
+    <!-- Takeoff/landing controller remains unchanged and only writes raw setpoints
+         in TAKEOFF/LANDING, outside the visual-control state. -->
+    <node pkg="cuadc" name="cuadc_takeoff" type="cuadc_takeoff" output="screen">
+      <rosparam file="$(find cuadc)/config/CUADCparamters_visual_drop.yaml" command="load"/>
+      <param name="CUADCMulitiCopter/external_visual_timeout" value="$(arg visual_timeout)"/>
+      <param name="useAUTOLAND" value="$(arg use_auto_land)"/>
+      <param name="descent_rate" value="$(arg descent_rate)"/>
+    </node>
+
+    <!-- Disabled by default for safe dry-runs. Enable only when /dev/arduino
+         and the real drop mechanism are ready. -->
+    <node if="$(arg start_servo)" pkg="cuadc" name="servo" type="servo" output="screen"/>
+
+    <node pkg="cuadc_visual_drop" name="setpoint_mux_node"
+          type="setpoint_mux_node.py" output="screen">
+      <rosparam param="visual_states">[EXEC_VISION]</rosparam>
+      <rosparam param="direct_states">[TAKEOFF, LANDING]</rosparam>
+      <param name="rate_hz" value="30.0"/>
+      <param name="main_timeout_sec" value="0.5"/>
+      <param name="visual_timeout_sec" value="0.35"/>
+    </node>
+
+    <node pkg="cuadc_visual_drop" name="visual_drop_node"
+          type="visual_drop_node.py" output="screen">
+      <rosparam file="$(find cuadc_visual_drop)/config/visual_drop.yaml" command="load"/>
+      <param name="Mode/value" value="$(arg mode)"/>
+      <param name="Drop/enabled" value="$(arg drop_enabled)"/>
+      <param name="Drop/channel" value="$(arg drop_channel)"/>
+    </node>
+
+    <!-- Needed by bucket and auto modes. It consumes RGB + aligned depth and
+         publishes the existing body/target and ellipse/body/detect topics. -->
+    <node if="$(arg start_bucket_vision)" pkg="cuadc_vision"
+          name="cuadc_vision_node" type="cuadc_vision_node" output="screen">
+      <rosparam file="$(find cuadc_vision)/config/camera.yaml" command="load"/>
+    </node>
+  </group>
+</launch>

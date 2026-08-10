@@ -1,0 +1,51 @@
+#########################################################################
+# ⭐⭐⭐  Set parameters carefully for satisfied performance!   ⭐⭐⭐ #
+#########################################################################
+CameraParamters:
+    fx: 909.2332763671875
+    fy: 909.5986328125
+    cx: 643.4454956054688
+    cy: 375.08740234375
+    width: 1280
+    height: 720
+    k_depth_scaling_factor: 1000
+    T_bc: [0.0, -1.0, 0.0, 0.0,
+          -1.0, 0.0, 0.0, 0.0,
+           0.0, 0.0, -1.0, 0.0,
+           0.0, 0.0, 0.0, 1.0]
+    t_b1c: [0.0, 0.0, 0.0]
+    t_b2c: [0.0, 0.0, 0.0]
+    Depth_Subscribe_Topic: "camera/aligned_depth_to_color/image_raw"
+    RGB_Subscribe_Topic: "camera/color/image_raw"
+    use_Synchronizer: true
+
+Filter:
+    filter_height: 0.1              # 高度阈值（米），用于通过深度判断椭圆是否在桶口
+    half_patch_size: 8               # 在拟合后的椭圆边缘附近采样深度的窗口半径
+    ellipse_high_counter_rate: 0.5   # 通过率阈值
+    choose_flag: false                # true=面积最小两个；false=面积最大两个
+    ellipse_tolerance: 0.25          # 单帧像素聚类容差（米）
+    ellipse_min_size: 1
+    ellipse_max_size: 100
+    global_cluster_tolerance: 0.25   # 全局点云聚类容差（米）
+    global_min_cluster_size: 5
+    global_max_cluster_size: 20000
+    area_error_threshold: 0.8        # 簇内外面积匹配阈值（平方米）
+
+    # 椭圆形状/物理直径先验过滤
+    # 椭圆轴比的期望值会根据当前飞机姿态自动计算（俯视=1，倾斜变小）
+    # 该参数是观测轴比与期望轴比的最大允许偏差，左右机动时可适当放宽
+    axis_ratio_tolerance: 0.35
+    bucket_diameters: [] # 三个桶的实际直径（米），按你的桶替换
+    diameter_tolerance: 0.15         # 物理直径与最近标称值的最大允许偏差（米）
+
+    # AAMED 参数
+    aamed_theta_fsa: 1.0471975512    # CV_PI/3
+    aamed_length_fsa: 3.4
+    aamed_T_val: 0.77
+
+VehiclePose:
+    useOdom: false
+    usePose: true
+    subscribe_Odometry_topic: "mavros/odometry/in"
+    subscribe_Pose: "mavros/local_position/pose"

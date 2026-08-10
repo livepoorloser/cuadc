@@ -1,0 +1,12 @@
+# RTK定位系统参数
+RTK:
+    PX4_V13: true                         # 是否使用PX4 V1.13版本，发布位姿数据
+    PX4_V14: false                        # 是否使用PX4 V1.14版本，发布里程计数据
+    Subscribe_RTK_topic: "mavros/odometry/in"   # RTK定位数据订阅话题
+    Subscribe_Pose_topic: "mavros/local_position/pose"   # 订阅 mavros发给上层的定位数据，用于获取TOF北醒高度数据，
+                                                         # 因为RTK在z轴上的定位无法达到cm级，这个话题的高度数据将用于home position的z轴数据
+
+    useFusion: true                       # 是否使用融合数据
+    Rate: 30                              # 发布频率
+    LOG_ENABLE: true                      # 是否启用日志输出
+    simulation: true                     # 是否为仿真模式
